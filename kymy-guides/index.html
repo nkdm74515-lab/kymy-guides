@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-torn="on">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kymy Guides — гайды для энтузиастов</title>
+<meta name="description" content="Гайды для энтузиастов: от простых настроек Windows до экспериментов с эмуляцией процессорных инструкций.">
+<style>
+  :root{
+    --bg:#07070b;
+    --panel:#101017;
+    --line:#24242f;
+    --text:#f2f2f5;
+    --muted:#8b8b99;
+    --box:#0e0e15;
+    --chip-border:#3a3a4a;
+    --card-to:#0c0c13;
+    --magenta:#d8117a;
+    --violet:#7a1fd0;
+    --glow1:rgba(122,31,208,.30);
+    --glow2:rgba(216,17,122,.18);
+    --overlay:rgba(4,4,8,.82);
+    --brush-op:.20;
+    --brush-blend:soft-light;
+    --stroke-op:.22;
+    --lv1:#2ee6a8; --lv2:#a6e22e; --lv3:#f5d90a;
+    --lv4:#ff8c1a; --lv5:#ff2d55; --lv6:#b026ff;
+    --brush:url("assets/brush.png");
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{font-size:16px}
+  body{
+    background:
+      radial-gradient(1100px 520px at 78% -8%, var(--glow1), transparent 65%),
+      radial-gradient(900px 460px at 8% 4%, var(--glow2), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    transition:background-color .2s,color .2s;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 1.75rem}
+
+  header{border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem 1.5rem;padding:1.4rem 0 .6rem;flex-wrap:wrap}
+  .brand{font-size:.8125rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .brand b{color:var(--text)}
+  nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+  nav a{
+    color:var(--muted);text-decoration:none;font-size:.6875rem;letter-spacing:.14em;
+    text-transform:uppercase;padding-bottom:.25rem;border-bottom:1px solid transparent;
+    transition:color .15s,border-color .15s;white-space:nowrap;background:none;border-top:0;border-left:0;border-right:0;
+    font-family:inherit;cursor:pointer;
+  }
+  nav a:hover{color:var(--text);border-color:var(--magenta)}
+
+  .hero{position:relative;padding:3.6rem 0 2.75rem;overflow:hidden}
+  .hero .stroke{
+    position:absolute;right:0;top:2.5rem;width:min(560px,54vw);height:220px;
+    background:var(--brush) no-repeat center/contain;
+    opacity:var(--stroke-op);transform:rotate(-3deg);pointer-events:none;
+    filter:saturate(.3);
+  }
+
+  h1{
+    position:relative;margin:0;font-size:clamp(2.25rem,6.6vw,4.875rem);line-height:.94;
+    letter-spacing:-.035em;text-transform:uppercase;font-weight:800;
+  }
+  h1 span{color:transparent;background:linear-gradient(92deg,var(--magenta),var(--violet));-webkit-background-clip:text;background-clip:text}
+  .lead{position:relative;margin:1.25rem 0 0;max-width:600px;color:var(--muted);font-size:.9375rem;line-height:1.6}
+  .echo{
+    position:relative;margin:.9rem 0 0;min-height:1.2em;
+    font-size:.75rem;letter-spacing:.14em;color:var(--muted);
+    opacity:.45;transition:opacity .25s;
+  }
+  .echo:empty{opacity:0}
+
+  .controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin:2rem 0 .875rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+  button.chip{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    font:inherit;font-size:.6875rem;letter-spacing:.13em;text-transform:uppercase;
+    padding:.5rem .875rem;border-radius:999px;cursor:pointer;transition:.15s;
+  }
+  button.chip:hover{color:var(--text);border-color:var(--chip-border)}
+  button.chip[aria-pressed="true"]{color:var(--bg);background:var(--text);border-color:var(--text)}
+  button.chip.lv[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#07070b}
+
+
+  .search input{
+    width:15.6rem;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font:inherit;font-size:.8125rem;padding:.625rem .875rem;border-radius:999px;outline:none;
+  }
+  .search input:focus{border-color:var(--violet)}
+
+  .levels{margin-bottom:1.625rem}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.75rem;padding:.375rem 0 4rem}
+
+  .card{
+    position:relative;isolation:isolate;display:flex;flex-direction:column;
+    padding:2rem 1.875rem 1.625rem;min-height:300px;text-decoration:none;color:inherit;
+    transition:transform .18s;
+  }
+  .card:hover{transform:translateY(-4px)}
+  .card > *{position:relative;z-index:1}
+  .card .iconwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .card .icon{
+    position:absolute;right:-38px;bottom:-34px;width:164px;height:164px;
+    color:var(--text);opacity:.11;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(155deg,var(--tint) 0%,var(--card-to) 70%);
+    filter:url(#torn);
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:var(--brush) center/130% 155% no-repeat;
+    opacity:var(--brush-op);mix-blend-mode:var(--brush-blend);
+    filter:url(#torn);
+  }
+
+  html[data-torn="off"] .card::before,
+  html[data-torn="off"] .card::after,
+  html[data-torn="off"] .gate-box::before{filter:none}
+  html[data-torn="off"] .hero .stroke{opacity:.16}
+
+  .card[data-lv="1"]{--tint:rgba(46,230,168,.34)}
+  .card[data-lv="2"]{--tint:rgba(166,226,46,.26)}
+  .card[data-lv="3"]{--tint:rgba(245,217,10,.24)}
+  .card[data-lv="4"]{--tint:rgba(255,140,26,.32)}
+  .card[data-lv="5"]{--tint:rgba(255,45,85,.30)}
+  .card[data-lv="6"]{--tint:rgba(176,38,255,.42)}
+
+  .card .cat{font-size:.625rem;letter-spacing:.20em;text-transform:uppercase;color:var(--muted)}
+  .card h2{margin:.75rem 0 .625rem;font-size:1.25rem;line-height:1.24;letter-spacing:-.01em;text-transform:uppercase;font-weight:800}
+  .card p{margin:0;color:var(--muted);font-size:.8125rem;line-height:1.55}
+  .card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-top:1.5rem}
+  .card .time{font-size:.625rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .badge{
+    display:inline-flex;align-items:center;gap:.44rem;padding:.375rem .75rem;border-radius:999px;
+    font-size:.625rem;letter-spacing:.10em;text-transform:uppercase;font-weight:700;
+    color:#07070b;background:var(--c);white-space:nowrap;
+  }
+  .badge i{display:block;width:6px;height:6px;border-radius:50%;background:#07070b;opacity:.5}
+
+  .empty{grid-column:1/-1;color:var(--muted);font-size:.875rem;padding:2.5rem 0}
+
+  footer{border-top:1px solid var(--line);padding:1.6rem 0 2.5rem;color:var(--muted);font-size:.75rem}
+  footer .row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+  .panel{
+    position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(6px);
+    display:none;z-index:50;padding:6vh 1.25rem;overflow:auto;
+  }
+
+  .panel.open{display:block}
+  .panel .box{
+    max-width:720px;margin:0 auto;background:var(--box);border:1px solid var(--line);
+    padding:2.1rem;position:relative;
+  }
+  .panel h2{margin:0 0 .4rem;font-size:1.5rem;text-transform:uppercase;letter-spacing:-.01em}
+  .panel .sub{color:var(--muted);font-size:.8125rem;margin:0 0 1.4rem}
+  .panel .close{
+    position:absolute;right:.75rem;top:.5rem;background:none;border:0;color:var(--muted);
+    font-size:1.5rem;cursor:pointer;line-height:1
+  }
+  .panel p{color:var(--muted);font-size:.8125rem;line-height:1.65}
+
+  .qaGroup{
+    margin:1.6rem 0 .4rem;font-size:.6875rem;letter-spacing:.20em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;
+  }
+  .qaGroup:first-of-type{margin-top:.5rem}
+  details.qa{border-bottom:1px solid var(--line)}
+  details.qa summary{
+    cursor:pointer;font-size:.875rem;font-weight:600;list-style:none;
+    display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem 0;
+  }
+  details.qa summary::-webkit-details-marker{display:none}
+  details.qa summary::after{content:"+";color:var(--muted);font-size:1.125rem;line-height:1;flex:none}
+  details.qa[open] summary::after{content:"–"}
+  details.qa summary:hover{color:var(--text)}
+  details.qa p{margin:0 0 .875rem;font-size:.8125rem;line-height:1.65;color:var(--muted)}
+  details.qa a{color:var(--text)}
+  details.qa table{width:100%;border-collapse:collapse;font-size:.8125rem;margin:.375rem 0 1rem}
+  details.qa td{padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+  details.qa td:first-child{width:180px;font-weight:600}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5rem;vertical-align:middle}
+
+  .donate-line{margin:1.1rem 0 0;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+  .donate-line a.btn{text-decoration:none;display:inline-block}
+
+  .help-row{
+    display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap;
+    padding:1.1rem 0;border-bottom:1px solid var(--line);
+  }
+  .help-label{font-size:.875rem;color:var(--text);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .help-note{display:block;margin-top:.3rem;font-size:.75rem;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0}
+  .help-row a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
+
+  /* настройки */
+  .set-row{display:grid;grid-template-columns:9rem 1fr 5.5rem;gap:.75rem;align-items:center;margin:.9rem 0}
+  .set-row label{font-size:.8125rem;color:var(--text);text-transform:uppercase;letter-spacing:.08em}
+  .set-val{font-size:.75rem;color:var(--muted);text-align:right}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;
+    background:linear-gradient(90deg,var(--muted),var(--magenta));outline:none;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--text);border:2px solid var(--box);cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text);border:2px solid var(--box);cursor:pointer}
+  input[type="range"]:disabled{opacity:.4;cursor:not-allowed}
+  .set-check{display:flex;align-items:center;gap:.6rem;margin:.7rem 0;font-size:.8125rem;color:var(--muted);cursor:pointer}
+  .set-check input{width:16px;height:16px;accent-color:var(--magenta);cursor:pointer}
+  .set-foot{margin-top:1.6rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+  .set-note{font-size:.75rem;color:var(--muted);margin:1.2rem 0 0;line-height:1.6}
+
+  .btn{
+    font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+    padding:.8rem 1.4rem;border-radius:999px;cursor:pointer;border:1px solid var(--line);
+    background:transparent;color:var(--muted);transition:.15s;
+  }
+  .btn:hover{color:var(--text);border-color:var(--chip-border)}
+  .btn.primary{background:linear-gradient(92deg,var(--magenta),var(--violet));border:0;color:#fff}
+  .btn.primary:hover{filter:brightness(1.12)}
+
+  .gate{
+    position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:1.5rem;
+    background:var(--overlay);backdrop-filter:blur(10px);
+  }
+
+  .gate-box{
+    max-width:560px;background:var(--box);border:1px solid var(--line);padding:2.2rem 2.1rem;
+    position:relative;isolation:isolate;
+  }
+  .gate-box::before{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(160deg,rgba(216,17,122,.28),transparent 60%);
+    filter:url(#torn);
+  }
+  .gate h2{margin:0 0 .875rem;font-size:1.375rem;text-transform:uppercase;letter-spacing:-.01em}
+  .gate p{margin:0 0 1.5rem;color:var(--muted);font-size:.875rem;line-height:1.65}
+  .gate-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+  body.locked{overflow:hidden}
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-box" id="gateBox">
+    <h2 id="gateTitle">Сначала договоримся</h2>
+    <p>Все советы на этом сайте проверены на старом железе и среднем софте. У тебя может получиться иначе — делай на свой страх и риск, не обессудь :)</p>
+    <div class="gate-actions">
+      <button class="btn primary" id="gateGo">Ладно, поехали</button>
+      <button class="btn" id="gateNo">Нет, так нет</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap top">
+    <div class="brand"><b>Kymy</b> Guides</div>
+    <nav>
+      <a href="#" data-open="faq">ЧаВо</a>
+      <a href="#" data-open="settings">Настройки</a>
+      <a href="#" data-open="dev">Помощь с разработкой</a>
+      <a href="#" data-open="donate">Задонатить</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="stroke" aria-hidden="true"></div>
+    <h1>Гайды <span>для энтузиастов</span></h1>
+    <p class="lead">От «включил и не трогай» до «это не должно было работать, но работает». Всё проверено на живом железе, с честными оговорками и без воды.</p>
+    <p class="echo" id="echo" aria-live="polite"></p>
+  </section>
+
+  <section class="controls">
+    <div class="chips" id="cats">
+      <button class="chip" data-cat="all" aria-pressed="true">Все</button>
+      <button class="chip" data-cat="windows" aria-pressed="false">Windows</button>
+      <button class="chip" data-cat="hardware" aria-pressed="false">Железо</button>
+      <button class="chip" data-cat="experiments" aria-pressed="false">Эксперименты</button>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="Поиск по гайдам" aria-label="Поиск по гайдам"></div>
+  </section>
+
+  <section class="chips levels" id="levels">
+    <button class="chip lv" data-lv="0" aria-pressed="true" style="--c:#8b8b99">Любая сложность</button>
+    <button class="chip lv" data-lv="1" aria-pressed="false" style="--c:var(--lv1)">Легчайше</button>
+    <button class="chip lv" data-lv="2" aria-pressed="false" style="--c:var(--lv2)">ну ок</button>
+    <button class="chip lv" data-lv="3" aria-pressed="false" style="--c:var(--lv3)">так себе</button>
+    <button class="chip lv" data-lv="4" aria-pressed="false" style="--c:var(--lv4)">пиздец</button>
+    <button class="chip lv" data-lv="5" aria-pressed="false" style="--c:var(--lv5)">ПОЛЫХАНИЕ</button>
+    <button class="chip lv" data-lv="6" aria-pressed="false" style="--c:var(--lv6)">разраб был явно пьян</button>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Kymy Guides — личный архив экспериментов и настроек.</div>
+    <div>Без трекеров и аналитики.</div>
+  </div>
+</footer>
+
+<div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="box">
+    <button class="close" id="panelClose" aria-label="Закрыть">&times;</button>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="torn" x="-14%" y="-14%" width="128%" height="128%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="9" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="15" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<script>
+const LEVELS = {
+  1: { name: "Легчайше", color: "var(--lv1)", note: "Пять минут, сломать нечего. Можно делать на автомате." },
+  2: { name: "ну ок", color: "var(--lv2)", note: "Надо включить голову, но риск минимальный." },
+  3: { name: "так себе", color: "var(--lv3)", note: "Правки реестра или конфигов: можно накосячить." },
+  4: { name: "пиздец", color: "var(--lv4)", note: "Несколько шагов, откат сложный. Читай до конца, потом делай." },
+  5: { name: "ПОЛЫХАНИЕ", color: "var(--lv5)", note: "Риск словить кирпич. Только если понимаешь, зачем тебе это." },
+  6: { name: "разраб был явно пьян", color: "var(--lv6)", note: "Эксперимент без гарантий. Может не завестись вообще." }
+};
+
+const GUIDES = [
+  { slug: "cs2-sse42-phenom", title: "CS2 на Phenom II без SSE4.2",
+    desc: "Эмулятор недостающих инструкций на DynamoRIO: игра стартует на процессоре 2009 года. Один кадр в минуту, но стартует.",
+    cat: "experiments", catName: "Эксперименты", lv: 6, time: "18 мин", icon: "chip" },
+  { slug: "windows-defender-off", title: "Снос Защитника Windows",
+    desc: "Безопасный режим, политики и службы. Зачем это делают, что ломается и как вернуть всё назад.",
+    cat: "windows", catName: "Windows", lv: 4, time: "11 мин", icon: "shield" },
+  { slug: "windows-optimize", title: "Оптимизация Windows без фанатизма",
+    desc: "Отключение служб, план питания, автозагрузка: минус 700 МБ из памяти и понятная причина каждого действия.",
+    cat: "windows", catName: "Windows", lv: 2, time: "9 мин", icon: "gauge" }
+];
+
+const ICONS = {
+  chip: '<rect x="7" y="7" width="10" height="10" rx="1.2"/><rect x="10" y="10" width="4" height="4"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z"/><path d="M9.3 12.2l1.9 1.9 3.6-3.9"/>',
+  gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4.2-5.2"/><circle cx="12" cy="17" r="1.5"/>'
+};
+
+function iconSvg(name) {
+  const body = ICONS[name] || ICONS.chip;
+  return '<div class="iconwrap" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" ' +
+         'stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' +
+         body + '</svg></div>';
+}
+
+function badge(lv) {
+  const L = LEVELS[lv];
+  return '<span class="badge" style="--c:' + L.color + '"><i></i>' + L.name + '</span>';
+}
+
+const grid = document.getElementById("grid");
+const state = { cat: "all", lv: 0, q: "" };
+
+/* ---------- настройки и палитра ---------- */
+const SETTINGS_KEY = "kymyguides.settings";
+const FILTERS_KEY = "kymyguides.filters";
+
+const defaults = { theme: 0, palette: 0, sysTheme: false, font: 33, torn: true, remember: false };
+let settings = Object.assign({}, defaults);
+let T = 0; // 0 = тёмная, 1 = светлая
+
+const PAL = {
+  dark: {
+    bg: "#07070b", panel: "#101017", line: "#24242f", text: "#f2f2f5", muted: "#8b8b99",
+    box: "#0e0e15", chip: "#3a3a4a", cardTo: "#0c0c13",
+    glow1: "rgba(122,31,208,0.30)", glow2: "rgba(216,17,122,0.18)",
+    overlay: "rgba(4,4,8,0.82)", brushOp: 0.20, strokeOp: 0.22, brushBlend: "soft-light"
+  },
+  light: {
+    bg: "#f4f2ee", panel: "#ffffff", line: "#ddd8d0", text: "#14141b", muted: "#5f5f6e",
+    box: "#ffffff", chip: "#c9c4bb", cardTo: "#ffffff",
+    glow1: "rgba(122,31,208,0.16)", glow2: "rgba(216,17,122,0.12)",
+    overlay: "rgba(240,238,234,0.88)", brushOp: 0.10, strokeOp: 0.14, brushBlend: "multiply"
+  }
+};
+
+const THEMES = [
+  { name: "Магента",    a1: "#d8117a", a2: "#7a1fd0" },
+  { name: "Кислота",    a1: "#39ff14", a2: "#00b3a4" },
+  { name: "Синька",     a1: "#1e6bff", a2: "#00c2ff" },
+  { name: "Полыхание",  a1: "#ff2d1a", a2: "#ff8c1a" },
+  { name: "Ферма",      a1: "#ffa726", a2: "#c1440e" },
+  { name: "Дошик",      a1: "#ffe531", a2: "#ff4fa3" },
+  { name: "Полярность", a1: "#e63946", a2: "#9aa0a6" }
+];
+
+const LV_DARK  = { 1:"#2ee6a8", 2:"#a6e22e", 3:"#f5d90a", 4:"#ff8c1a", 5:"#ff2d55", 6:"#b026ff" };
+const LV_LIGHT = { 1:"#0f9d74", 2:"#5d8b00", 3:"#b58a00", 4:"#c65f00", 5:"#d3123c", 6:"#7a1fd0" };
+
+const TINT_DARK = {
+  1:"rgba(46,230,168,0.34)", 2:"rgba(166,226,46,0.26)", 3:"rgba(245,217,10,0.24)",
+  4:"rgba(255,140,26,0.32)", 5:"rgba(255,45,85,0.30)", 6:"rgba(176,38,255,0.42)"
+};
+const TINT_LIGHT = {
+  1:"rgba(46,230,168,0.22)", 2:"rgba(166,226,46,0.20)", 3:"rgba(245,217,10,0.20)",
+  4:"rgba(255,140,26,0.20)", 5:"rgba(255,45,85,0.18)", 6:"rgba(176,38,255,0.20)"
+};
+
+function parseColor(c) {
+  if (c[0] === "#") {
+    const h = c.slice(1);
+    const n = h.length === 3
+      ? h.split("").map(x => parseInt(x + x, 16))
+      : [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    return [n[0], n[1], n[2], 1];
+  }
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (!m) return [0,0,0,1];
+  const p = m[1].split(",").map(v => parseFloat(v.trim()));
+  return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+}
+
+function mixColor(a, b, t) {
+  const A = parseColor(a), B = parseColor(b);
+  const r = Math.round(A[0] + (B[0]-A[0]) * t);
+  const g = Math.round(A[1] + (B[1]-A[1]) * t);
+  const bl = Math.round(A[2] + (B[2]-A[2]) * t);
+  const al = (A[3] + (B[3]-A[3]) * t);
+  return "rgba(" + r + "," + g + "," + bl + "," + Math.round(al * 1000) / 1000 + ")";
+}
+
+function mixNum(a, b, t) { return a + (b - a) * t; }
+
+/* пасхалка под заголовком: текст зависит от положения ползунка светлоты */
+const LIGHT_PHRASES = ["светлая? фу!", "фу, бл###", "ТЫ БЫЛ ИЗБРАННИКОМ!", "ммм... хуета"];
+let lightPhrase = LIGHT_PHRASES[0];
+let wasFullLight = false;
+
+function echoText(p) {
+  if (p < 5) return "";
+  if (p < 10) return "хм... подсветил кадр? ладно";
+  if (p < 25) return "выкрутил яркость на максимум в тёмной теме? видишь хоть что-то?";
+  if (p < 50) return "глаза режет...";
+  if (p < 70) return "туман...";
+  if (p < 100) return "ярко, вырубай";
+  return lightPhrase;
+}
+
+function applyEcho(p) {
+  if (p >= 100 && !wasFullLight) {
+    lightPhrase = LIGHT_PHRASES[Math.floor(Math.random() * LIGHT_PHRASES.length)];
+  }
+  wasFullLight = p >= 100;
+  const el = document.getElementById("echo");
+  if (el) el.textContent = echoText(p);
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) settings = Object.assign({}, defaults, JSON.parse(raw));
+  } catch (e) { settings = Object.assign({}, defaults); }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
+function currentT() {
+  if (settings.sysTheme) {
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? 1 : 0;
+  }
+  return settings.theme / 100;
+}
+
+function applyTheme() {
+  T = currentT();
+  const D = PAL.dark, L = PAL.light, root = document.documentElement.style;
+
+  // фон и палитра перетекают плавно, текст переключается на середине,
+  // иначе на 50% получается серое на сером
+  const tText = T < 0.5 ? 0 : 1;
+
+  root.setProperty("--bg", mixColor(D.bg, L.bg, T));
+  root.setProperty("--panel", mixColor(D.panel, L.panel, T));
+  root.setProperty("--line", mixColor(D.line, L.line, T));
+  root.setProperty("--text", mixColor(D.text, L.text, tText));
+  root.setProperty("--muted", mixColor(D.muted, L.muted, tText));
+  root.setProperty("--box", mixColor(D.box, L.box, T));
+  root.setProperty("--chip-border", mixColor(D.chip, L.chip, T));
+  root.setProperty("--card-to", mixColor(D.cardTo, L.cardTo, T));
+  const th = THEMES[settings.palette] || THEMES[0];
+  const a1 = parseColor(th.a1), a2 = parseColor(th.a2);
+  root.setProperty("--magenta", th.a1);
+  root.setProperty("--violet", th.a2);
+  root.setProperty("--glow1", "rgba(" + a2[0] + "," + a2[1] + "," + a2[2] + "," + mixNum(0.30, 0.16, T).toFixed(2) + ")");
+  root.setProperty("--glow2", "rgba(" + a1[0] + "," + a1[1] + "," + a1[2] + "," + mixNum(0.18, 0.12, T).toFixed(2) + ")");
+  root.setProperty("--overlay", mixColor(D.overlay, L.overlay, T));
+  root.setProperty("--brush-op", mixNum(D.brushOp, L.brushOp, T).toFixed(2));
+  root.setProperty("--stroke-op", mixNum(D.strokeOp, L.strokeOp, T).toFixed(2));
+  root.setProperty("--brush-blend", T > 0.5 ? "multiply" : "soft-light");
+
+  for (const k in LV_DARK) {
+    root.setProperty("--lv" + k, mixColor(LV_DARK[k], LV_LIGHT[k], T));
+  }
+
+  document.documentElement.dataset.theme = T >= 0.5 ? "light" : "dark";
+  const pv = document.getElementById("paletteVal");
+  if (pv) pv.textContent = th.name;
+  const val = document.getElementById("themeVal");
+  if (val) {
+    val.textContent = T <= 0.02 ? "тёмная" : (T >= 0.98 ? "светлая" : Math.round(T * 100) + "%");
+  }
+  applyEcho(Math.round(T * 100));
+  render();
+}
+
+function applyFont() {
+  const px = 14 + (settings.font / 100) * 6;
+  document.documentElement.style.fontSize = px.toFixed(2) + "px";
+  const val = document.getElementById("fontVal");
+  if (val) val.textContent = px < 15.3 ? "мелкий" : (px > 17.8 ? "крупный" : "обычный");
+}
+
+function applyTorn() {
+  document.documentElement.dataset.torn = settings.torn ? "on" : "off";
+}
+
+function applyAll() {
+  applyFont();
+  applyTorn();
+  applyTheme();
+}
+
+function saveFilters() {
+  if (!settings.remember) return;
+  try { localStorage.setItem(FILTERS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadFilters() {
+  if (!settings.remember) return;
+  try {
+    const raw = localStorage.getItem(FILTERS_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s && typeof s === "object") {
+      if (["all", "windows", "hardware", "experiments"].includes(s.cat)) state.cat = s.cat;
+      if (typeof s.lv === "number" && s.lv >= 0 && s.lv <= 6) state.lv = s.lv;
+      if (typeof s.q === "string") state.q = s.q;
+    }
+  } catch (e) {}
+}
+
+function syncFilterUi() {
+  [...document.querySelectorAll("#cats button")].forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.cat === state.cat)));
+  [...document.querySelectorAll("#levels button")].forEach(b =>
+    b.setAttribute("aria-pressed", String(Number(b.dataset.lv) === state.lv)));
+  const q = document.getElementById("q");
+  if (q) q.value = state.q;
+}
+
+/* ---------- карточки ---------- */function render() {
+  const list = GUIDES.filter(g => {
+    if (state.cat !== "all" && g.cat !== state.cat) return false;
+    if (state.lv && g.lv !== state.lv) return false;
+    if (state.q) {
+      const hay = (g.title + " " + g.desc + " " + g.catName).toLowerCase();
+      if (!hay.includes(state.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">Ну, я пока это не делал, но я тоже учусь. Попробуй сбросить фильтры.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(g => (
+    '<a class="card" href="guides/' + g.slug + '.html" data-lv="' + g.lv +
+      '" style="--tint:' + mixColor(TINT_DARK[g.lv], TINT_LIGHT[g.lv], T) + '">' +
+      iconSvg(g.icon) +
+      '<div class="cat">' + g.catName + '</div>' +
+      '<h2>' + g.title + '</h2>' +
+      '<p>' + g.desc + '</p>' +
+      '<div class="foot"><span class="time">' + g.time + ' чтения</span>' + badge(g.lv) + '</div>' +
+    '</a>'
+  )).join("");
+}
+
+document.getElementById("cats").addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  state.cat = b.dataset.cat;
+  syncFilterUi();
+  render();
+  saveFilters();
+});
+
+document.getElementById("levels").addEventListener("click", e => {
+  const b = e.target.closest("button[data-lv]");
+  if (!b) return;
+  state.lv = Number(b.dataset.lv);
+  syncFilterUi();
+  render();
+  saveFilters();
+});
+
+document.getElementById("q").addEventListener("input", e => {
+  state.q = e.target.value.trim();
+  render();
+  saveFilters();
+});
+
+/* ---------- панели ---------- */
+const LEVEL_ROWS = Object.entries(LEVELS).map(([n, L]) =>
+  '<tr><td><span class="dot" style="background:' + L.color + '"></span>' + L.name + '</td><td>' + L.note + '</td></tr>'
+).join("");
+
+const PANELS = {
+  faq:
+    '<h2 id="panelTitle">ЧаВо</h2>' +
+    '<p class="sub">Коротко о сайте и о том, как читать сложность гайдов.</p>' +
+    '<div class="qaGroup">О сайте</div>' +
+    '<details class="qa"><summary>Что за ужас тут творится!?</summary><p>На этом сайте собираются разношёрстные и в разной степени полезные гайды. Кто-то найдёт здесь нужное, кто-то — повод поспорить, а кто-то может добавить своё: написать в предложку или присоединиться к разработке. В остальном это простой сайт для гайдов — без рекламы и без попыток заработать на навязывании. Удачи в исследовании ;)</p></details>' +
+    '<details class="qa"><summary>Лицензии</summary><p>Ну... я пока не юрлицо, так что тут пусто, но! Материалы можно читать, цитировать и применять в личных целях — со ссылкой на источник. Всё остальное расписано в документах: <a href="legal/terms.html">Условия использования</a> и <a href="legal/privacy.html">Политика конфиденциальности</a>.</p></details>' +
+    '<details class="qa"><summary>Кто это всё делает</summary><p>Я... Да, всё настолько просто: бедный студент на коленке, за пачку кириешек. Но в напарниках у меня MultiTool — тот самый ассистент, которым вы тоже можете пользоваться и делать что-то своё (ссылку на скачивание добавлю позже). Список может измениться, но пока здесь только я и MultiTool.</p></details>' +
+    '<details class="qa"><summary>Как читать уровни сложности</summary><p>Здесь всё опирается на два фактора: как долго и трудно это делать (это и так понятно) и какой ущерб может нанести компьютеру или ноутбуку в случае непредвиденного «опаньки». Напоминаю: каждый делает на свой страх и риск. С краткими обозначениями сложностей можно ознакомиться ниже.</p><table>' + LEVEL_ROWS + '</table></details>' +
+    '<div class="qaGroup">Разработка</div>' +
+    '<details class="qa"><summary>Как добавить свой гайд</summary><p>Ну, друг мой, здесь только предложка (пока что), но не расстраивайся: когда я дорасту до модерации, ты сможешь добавлять гайды прямо на сайте.</p><p>Что прислать: текст, скриншоты, железо и систему, на которых проверял, и уровень сложности. Не обязательно оформлять красиво — опиши словами, в вид приведу я. Присылай сюда: <a href="https://t.me/KymyDev" target="_blank" rel="noopener noreferrer">t.me/KymyDev</a>.</p></details>' +
+    '<details class="qa"><summary>На чём сделан сайт</summary><p>Сайт — это обычные HTML5 и CSS плюс немного ванильного JavaScript: он отвечает за фильтры, поиск, настройки и всплывающие панели. Никаких фреймворков, сборщиков и CDN — страницы открываются как файлы и работают без интернета. Картинки и графическая «рвань» встроены прямо в файл, поэтому сайт не тянет ничего со стороны. Разметку и стили собирал MultiTool — тот самый ассистент из раздела «Кто это всё делает».</p></details>' +
+    '<details class="qa"><summary>Помощь с разработкой</summary><p>Если хочешь оказать поддержку, можешь поддержать денюжкой — даже 10 рублей это четверть цены за дошик, который я поем и с удовольствием продолжу писать проект. Либо предложить свою кандидатуру для совместной работы: для этого нужен собственный канал креатора на Boosty — обычная подписка тут не считается.</p><div class="donate-line"><a class="btn primary" href="https://boosty.to/kymy.ecosystem" target="_blank" rel="noopener noreferrer">boosty.to/kymy.ecosystem</a></div></details>',
+
+  settings:
+    '<h2 id="panelTitle">Настройки</h2>' +
+    '<p class="sub">Всё сохраняется в этом браузере и никуда не отправляется.</p>' +
+
+    '<div class="set-row"><label for="themeSel">Палитра</label>' +
+      '<input type="range" id="themeSel" min="0" max="' + (THEMES.length - 1) + '" step="1" aria-label="Палитра темы">' +
+      '<span class="set-val" id="paletteVal">Магента</span></div>' +
+
+    '<div class="set-row"><label for="themeSlider">Светлота</label>' +
+      '<input type="range" id="themeSlider" min="0" max="100" step="1" aria-label="Тёмная или светлая тема">' +
+      '<span class="set-val" id="themeVal">тёмная</span></div>' +
+    '<label class="set-check"><input type="checkbox" id="sysTheme"> как в системе</label>' +
+
+    '<div class="set-row"><label for="fontSlider">Текст</label>' +
+      '<input type="range" id="fontSlider" min="0" max="100" step="1" aria-label="Размер текста">' +
+      '<span class="set-val" id="fontVal">обычный</span></div>' +
+
+    '<label class="set-check"><input type="checkbox" id="tornChk"> рваные края карточек</label>' +
+    '<label class="set-check"><input type="checkbox" id="memChk"> запоминать фильтры между визитами</label>' +
+
+    '<div class="set-foot"><button class="btn" id="resetBtn">Сбросить всё</button></div>' +
+    '<p class="set-note">Рваные края — это SVG-фильтр с шумом. На слабом железе его отключение заметно ускоряет отрисовку.</p>',
+
+  dev:
+    '<h2 id="panelTitle">Помощь с разработкой</h2>' +
+    '<p class="sub">Два рабочих способа помочь проекту.</p>' +
+    '<div class="help-row">' +
+      '<span class="help-label">Денюжка <span class="help-note">на покушать</span></span>' +
+      '<a class="btn primary" href="https://boosty.to/kymy.ecosystem" target="_blank" rel="noopener noreferrer">Boosty</a>' +
+    '</div>' +
+    '<div class="help-row">' +
+      '<span class="help-label">Идеи <span class="help-note">если хочешь что-то добавить, улучшить или убрать</span></span>' +
+      '<a class="btn" href="https://t.me/KymyDev" target="_blank" rel="noopener noreferrer">t.me/KymyDev</a>' +
+    '</div>',
+
+  donate: '<h2 id="panelTitle">Задонатить</h2><p class="sub">Разраб тоже кушать хочет.</p>' +
+          '<p>Поддержать проект можно на Boosty — там же выходят заметки и новые гайды.</p>' +
+          '<div class="donate-line"><a class="btn primary" href="https://boosty.to/kymy.ecosystem" target="_blank" rel="noopener noreferrer">boosty.to/kymy.ecosystem</a></div>'
+};
+
+function bindSettings() {
+  const themeSel = document.getElementById("themeSel");
+  const themeSlider = document.getElementById("themeSlider");
+  const sysTheme = document.getElementById("sysTheme");
+  const fontSlider = document.getElementById("fontSlider");
+  const tornChk = document.getElementById("tornChk");
+  const memChk = document.getElementById("memChk");
+
+  themeSel.value = settings.palette;
+  themeSlider.value = settings.theme;
+  sysTheme.checked = settings.sysTheme;
+  fontSlider.value = settings.font;
+  tornChk.checked = settings.torn;
+  memChk.checked = settings.remember;
+  themeSlider.disabled = settings.sysTheme;
+
+  themeSel.addEventListener("input", () => {
+    settings.palette = Number(themeSel.value);
+    applyTheme();
+    saveSettings();
+  });
+  themeSlider.addEventListener("input", () => {
+    settings.theme = Number(themeSlider.value);
+    applyTheme();
+    saveSettings();
+  });
+  sysTheme.addEventListener("change", () => {
+    settings.sysTheme = sysTheme.checked;
+    themeSlider.disabled = settings.sysTheme;
+    applyTheme();
+    saveSettings();
+  });
+  fontSlider.addEventListener("input", () => {
+    settings.font = Number(fontSlider.value);
+    applyFont();
+    saveSettings();
+  });
+  tornChk.addEventListener("change", () => {
+    settings.torn = tornChk.checked;
+    applyTorn();
+    saveSettings();
+  });
+  memChk.addEventListener("change", () => {
+    settings.remember = memChk.checked;
+    saveSettings();
+    if (settings.remember) saveFilters();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    settings = Object.assign({}, defaults);
+    try {
+      localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem(FILTERS_KEY);
+    } catch (e) {}
+    state.cat = "all"; state.lv = 0; state.q = "";
+    applyAll();
+    syncFilterUi();
+    render();
+    bindSettings();
+  });
+}
+
+const panel = document.getElementById("panel");
+const panelBody = document.getElementById("panelBody");
+
+function openPanel(key) {
+  panelBody.innerHTML = PANELS[key] || "";
+  panel.classList.add("open");
+  if (key === "settings") bindSettings();
+  document.getElementById("panelClose").focus();
+}
+function closePanel() { panel.classList.remove("open"); }
+
+document.querySelectorAll("nav a[data-open]").forEach(a => {
+  a.addEventListener("click", e => { e.preventDefault(); openPanel(a.dataset.open); });
+});
+document.getElementById("panelClose").addEventListener("click", closePanel);
+panel.addEventListener("click", e => { if (e.target === panel) closePanel(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
+
+/* ---------- дисклеймер ---------- */
+const gate = document.getElementById("gate");
+document.getElementById("gateGo").addEventListener("click", () => {
+  gate.remove();
+  document.body.classList.remove("locked");
+});
+document.getElementById("gateNo").addEventListener("click", () => {
+  document.getElementById("gateBox").innerHTML =
+    '<h2>Ну ладно</h2>' +
+    '<p>Тогда просто закрой вкладку. Если передумаешь — вернись, предупреждение больше не появится до перезагрузки.</p>' +
+    '<div class="gate-actions"><button class="btn primary" id="gateBack">Всё-таки посмотрю</button></div>';
+  document.getElementById("gateBack").addEventListener("click", () => {
+    gate.remove();
+    document.body.classList.remove("locked");
+  });
+});
+
+/* ---------- запуск ---------- */
+loadSettings();
+applyAll();
+loadFilters();
+syncFilterUi();
+render();
+
+window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+  if (settings.sysTheme) applyTheme();
+});
+</script>
+</body>
+</html>
