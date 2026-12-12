@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как отключить Защитник Windows — Kymy Guides</title>
+<meta name="description" content="Пошаговый снос Windows Defender на Windows 10 LTSC: безопасный режим, службы, политики. Честно о рисках и о том, как вернуть всё назад.">
+<style>
+  :root{
+    --bg:#07070b;--panel:#101017;--line:#24242f;--text:#f2f2f5;--muted:#8b8b99;
+    --accent:#d8117a;--accent2:#7a1fd0;--lv4:#ff8c1a;
+  }
+  html[data-theme="light"]{--bg:#f4f2ee;--panel:#ffffff;--line:#ddd8d0;--text:#14141b;--muted:#5f5f6e}
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:radial-gradient(900px 420px at 82% -8%, rgba(255,140,26,.18), transparent 65%),var(--bg);
+    color:var(--text);font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    line-height:1.72;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 1.6rem}
+  header{border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;gap:1rem;padding:1.3rem 0 .9rem;flex-wrap:wrap}
+  .brand{font-size:.8125rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .brand b{color:var(--text)}
+  .back{margin-left:auto;color:var(--muted);text-decoration:none;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid transparent}
+  .back:hover{color:var(--text);border-color:var(--accent)}
+  .cat{margin:2.8rem 0 .8rem;font-size:.625rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.02;letter-spacing:-.03em;text-transform:uppercase;margin:0 0 1.1rem;font-weight:800}
+  .meta{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;margin-bottom:1.6rem;font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .badge{display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .7rem;border-radius:999px;font-size:.625rem;font-weight:700;color:#07070b;background:var(--c)}
+  .badge i{width:6px;height:6px;border-radius:50%;background:#07070b;opacity:.5;display:block}
+  .lead{font-size:1.0625rem;color:#c9c9d4;margin:0 0 2rem}
+  html[data-theme="light"] .lead{color:#3a3a45}
+  h2{font-size:1.0625rem;text-transform:uppercase;letter-spacing:.06em;margin:2.6rem 0 .9rem}
+  p,li{font-size:1rem;color:#c9c9d4}
+  html[data-theme="light"] p,html[data-theme="light"] li{color:#33333d}
+  ul,ol{padding-left:1.35rem}
+  li{margin:.35rem 0}
+  code{font-family:"Consolas","Courier New",monospace;font-size:.875rem;background:var(--panel);border:1px solid var(--line);padding:.1rem .35rem;border-radius:4px}
+  pre{background:var(--panel);border:1px solid var(--line);padding:1rem 1.1rem;overflow:auto;border-radius:6px;font-size:.8125rem;line-height:1.6}
+  pre code{background:none;border:0;padding:0;font-size:inherit}
+  .warn,.tip{border-left:2px solid var(--accent);padding:.2rem 0 .2rem 1rem;margin:1.4rem 0}
+  .tip{border-color:var(--accent2)}
+  figure{margin:1.8rem 0}
+  figure img{width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+  figure:first-of-type img{max-height:440px;object-fit:cover}
+  figcaption{margin-top:.6rem;font-size:.75rem;color:var(--muted);line-height:1.5}
+  table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:.9375rem}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line)}
+  th{font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .toc{background:var(--panel);border:1px solid var(--line);padding:1.1rem 1.3rem;margin:1.8rem 0}
+  .toc div{font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem}
+  .toc a{display:block;color:var(--text);text-decoration:none;font-size:.9375rem;padding:.22rem 0;border-bottom:1px solid transparent}
+  .toc a:hover{border-color:var(--accent)}
+  footer{border-top:1px solid var(--line);margin-top:3.5rem;padding:1.6rem 0 3rem;color:var(--muted);font-size:.8125rem}
+  .next{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.4rem}
+  .next a{color:var(--text);text-decoration:none;font-size:.875rem}
+  .next a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><b>Kymy</b> Guides</div>
+    <a class="back" href="../index.html">← все гайды</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cat">Windows</div>
+  <h1>Снос Защитника Windows</h1>
+  <div class="meta">
+    <span class="badge" style="--c:var(--lv4)"><i></i>пиздец</span>
+    <span>11 мин чтения</span>
+    <span>Windows 10 LTSC 1809</span>
+  </div>
+
+  <p class="lead">Зачем вообще трогать Защитник? Причины у всех разные: кому-то он мешает ставить самописные драйверы, кому-то — есть 300 МБ памяти на старом ноуте, а кто-то просто хочет контролировать, что происходит в системе. Ниже — как я выключал его у себя, и почему это не стоит повторять без понимания.</p>
+
+  <figure>
+    <img src="../assets/thumb-defender.jpg" alt="Иллюстрация: треснувший щит в оранжевом неоне">
+    <figcaption>Красиво на картинке, а в реальности — вы остаётесь без антивируса.</figcaption>
+  </figure>
+
+  <div class="warn">
+    <strong>Сначала главное.</strong> Windows Defender — это не только антивирус, но и защита в реальном времени, контроль доступа к папкам и фильтрация потенциально нежелательных программ. Отключив его, вы остаётесь один на один со всем, что скачаете. Делайте это, только если понимаете, зачем, и держите под рукой другой антивирус или хотя бы здравый смысл.
+  </div>
+
+  <div class="toc">
+    <div>Содержание</div>
+    <a href="#prep">Что понадобится</a>
+    <a href="#safe">Шаг 1. Безопасный режим</a>
+    <a href="#svc">Шаг 2. Службы</a>
+    <a href="#policy">Шаг 3. Политики</a>
+    <a href="#check">Шаг 4. Проверка и возврат в норму</a>
+    <a href="#back">Как вернуть всё назад</a>
+    <a href="#checklist">Чек-лист</a>
+  </div>
+
+  <h2 id="prep">Что понадобится</h2>
+  <ul>
+    <li>права администратора;</li>
+    <li>знание, как зайти в безопасный режим (это важно, в обычном режиме службы не остановятся);</li>
+    <li>понимание, что обновления Windows могут вернуть всё обратно;</li>
+    <li>желательно — точка восстановления.</li>
+  </ul>
+  <div class="tip">На сборках новее 1903 есть «Защита от подделки» (Tamper Protection). Она блокирует правку служб и политик, пока включена. В LTSC 1809 её ещё нет, поэтому там всё проще.</div>
+
+  <h2 id="safe">Шаг 1. Безопасный режим</h2>
+  <p>В обычном режиме Защитник — защищённый процесс: службу просто так не остановить и не перевести в «Отключено». Поэтому грузимся в безопасном режиме:</p>
+  <pre><code>msconfig → Загрузка → Безопасный режим (Минимальная) → ОК → Перезагрузка
+</code></pre>
+  <p>После проверки не забудьте вернуть галочку обратно, иначе так и будете жить в безопасном режиме.</p>
+
+  <h2 id="svc">Шаг 2. Службы</h2>
+  <p>В безопасном режиме открываем <code>services.msc</code> и переводим в <strong>«Отключено»</strong> четыре службы:</p>
+  <table>
+    <tr><th>Служба</th><th>Что делает</th></tr>
+    <tr><td><code>WinDefend</code></td><td>сам антивирус, ядро</td></tr>
+    <tr><td><code>MDCoreSvc</code></td><td>ядро платформы защиты</td></tr>
+    <tr><td><code>WdNisSvc</code></td><td>сетевая проверка (Network Inspection)</td></tr>
+    <tr><td><code>Sense</code></td><td>защита на основе поведения (ATP)</td></tr>
+  </table>
+  <p>Каждой: тип запуска → «Отключено», кнопка «Остановить», применить. Если служба не останавливается — значит вы всё ещё не в безопасном режиме.</p>
+
+  <h2 id="policy">Шаг 3. Политики</h2>
+  <p>Дальше — реестр, чтобы система не поднимала Защитник обратно. Ветка:</p>
+  <pre><code>HKLM\SOFTWARE\Policies\Microsoft\Windows Defender
+</code></pre>
+  <p>Значения (DWORD):</p>
+  <ul>
+    <li><code>DisableAntiSpyware</code> = 1</li>
+    <li><code>DisableRealtimeMonitoring</code> = 1</li>
+    <li><code>ServiceKeepAlive</code> = 1</li>
+    <li><code>DisableScanOnRealtimeEnable</code> = 1</li>
+  </ul>
+  <p>Первые два выключают сам сканер и защиту в реальном времени, остальные мешают службе «ожить» после перезагрузки.</p>
+
+  <h2 id="check">Шаг 4. Проверка и возврат в норму</h2>
+  <p>Возвращаемся в обычный режим (<code>msconfig</code> → снять галочку безопасного режима) и проверяем:</p>
+  <pre><code>Get-Process MsMpEng -ErrorAction SilentlyContinue
+Get-Service WinDefend
+</code></pre>
+  <p>Процесса быть не должно, служба должна быть в состоянии «Остановлена». Если так — готово.</p>
+
+  <h2 id="back">Как вернуть всё назад</h2>
+  <ol>
+    <li>Удалить (или поставить в 0) политики в ветке <code>Windows Defender</code>.</li>
+    <li>Вернуть службам тип запуска «Вручную»: <code>WinDefend</code>, <code>MDCoreSvc</code>, <code>WdNisSvc</code>, <code>Sense</code>.</li>
+    <li>Перезагрузиться и запустить обновление Windows или переустановить компонент.</li>
+  </ol>
+  <p>Иногда проще дать Windows Update докачать компоненты, чем воевать руками: система сама восстановит службы, если политики уже убраны.</p>
+
+  <h2 id="checklist">Чек-лист</h2>
+  <ul>
+    <li>точка восстановления создана;</li>
+    <li>загрузился в безопасный режим;</li>
+    <li>4 службы отключены и остановлены;</li>
+    <li>4 значения в реестре выставлены;</li>
+    <li>вернулся в обычный режим;</li>
+    <li>проверил, что <code>MsMpEng</code> не висит в процессах;</li>
+    <li>решил, чем будешь защищаться дальше.</li>
+  </ul>
+
+  <div class="warn">Ещё раз: после этого шага компьютер без антивируса. Если на нём есть что-то ценное — лучше не делать этого вовсе либо поставить сторонний антивирус. Я предупредил, дальше твоя ответственность.</div>
+
+  <div class="next">
+    <a href="windows-optimize.html">Дальше: оптимизация Windows →</a>
+    <a href="../index.html">Все гайды</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Kymy Guides — личный архив экспериментов и настроек.</div>
+</footer>
+
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("kymyguides.settings");
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    var light;
+    if (s.sysTheme) light = window.matchMedia("(prefers-color-scheme: light)").matches;
+    else light = (s.theme || 0) >= 50;
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    if (typeof s.font === "number") {
+      document.documentElement.style.fontSize = (14 + (s.font / 100) * 6).toFixed(2) + "px";
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
